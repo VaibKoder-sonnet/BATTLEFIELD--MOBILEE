@@ -48,10 +48,15 @@ jobs:
           version: 4.3.0
           use-dotnet: false
 
+      
       - name: Import project
+        continue-on-error: false
         run: |
+          godot --version
           godot --headless --editor \
-            --path "$PROJECT_DIR" --import
+            --path "$PROJECT_DIR" \
+            --import \
+            --verbose
 
       - name: Check Android export preset
         run: |
