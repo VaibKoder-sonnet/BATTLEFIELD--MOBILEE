@@ -1,0 +1,58 @@
+
+name: BATTLEFIELD MOBILE APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+
+      - name: Extract project
+        run: |
+          mkdir -p game
+          unzip -o BATTLEFIELD-MOBILE-project.zip -d game
+
+      - name: Find Godot project
+        run: |
+          find game -name project.godot
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Check project
+        run: |
+          test -f game/project.godot
+
+      - name: Import project
+        run: |
+          godot --headless --editor \
+            --path game --import
+
+      - name: Build APK
+        run: |
+          mkdir -p build
+          godot --headless --path game \
+            --export-debug "Android" \
+            build/BATTLEFIELD-MOBILE.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BATTLEFIELD-MOBILE-APK
+          path: build/BATTLEFIELD-MOBILE.apk
